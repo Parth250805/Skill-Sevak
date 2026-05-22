@@ -1,0 +1,956 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSevak — Understand Talent Beyond Keywords</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        violet: {
+          50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 300: '#c4b5fd',
+          400: '#a78bfa', 500: '#8b5cf6', 600: '#7c3aed', 700: '#6d28d9',
+          800: '#5b21b6', 900: '#4c1d95',
+        }
+      },
+      fontFamily: {
+        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background: #F8FAFC;
+    color: #0f172a;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html { scroll-behavior: smooth; }
+
+  /* ---- Animations ---- */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  @keyframes spin-slow {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .animate-fade-up { animation: fadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .animate-scale-in { animation: scaleIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  /* rotating hero word — clip-path keeps it in flow so "Understand" never moves */
+  @keyframes wordIn {
+    from { clip-path: inset(100% 0 -8px 0); transform: translateY(-55%); }
+    to   { clip-path: inset(0%   0 -8px 0); transform: translateY(0); }
+  }
+  @keyframes wordOut {
+    from { clip-path: inset(0%   0 -8px 0); transform: translateY(0); }
+    to   { clip-path: inset(0    0 100%  0); transform: translateY(55%); }
+  }
+  .word-in  { animation: wordIn  0.44s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+  .word-out { animation: wordOut 0.30s ease-in forwards; }
+
+  .delay-100 { animation-delay: 0.1s; }
+  .delay-200 { animation-delay: 0.2s; }
+  .delay-300 { animation-delay: 0.3s; }
+  .delay-400 { animation-delay: 0.4s; }
+  .delay-500 { animation-delay: 0.5s; }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: all 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-left {
+    opacity: 0;
+    transform: translateX(-40px);
+    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal-left.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .reveal-right {
+    opacity: 0;
+    transform: translateX(40px);
+    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal-right.visible {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .reveal-scale {
+    opacity: 0;
+    transform: scale(0.92);
+    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal-scale.visible {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .stagger-1 { transition-delay: 0.06s; }
+  .stagger-2 { transition-delay: 0.14s; }
+  .stagger-3 { transition-delay: 0.22s; }
+  .stagger-4 { transition-delay: 0.3s; }
+
+  .counter-num { display: inline-block; }
+  .counter-num.counting {
+    animation: countPop 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes countPop {
+    0% { transform: scale(0.6); opacity: 0; filter: blur(4px); }
+    60% { transform: scale(1.04); }
+    100% { transform: scale(1); opacity: 1; filter: blur(0); }
+  }
+
+  .reveal-blur {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(6px);
+    transition: all 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal-blur.visible {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+
+  /* ---- Premium purple glow backgrounds ---- */
+  .glow-bg { position: relative; }
+  .glow-bg::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(196,181,253,0.15) 0%, rgba(167,139,250,0.08) 35%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(60px);
+  }
+
+  .concentric-circles { position: relative; }
+  .concentric-circles::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background:
+      radial-gradient(circle, transparent 18%, rgba(167,139,250,0.04) 19%, transparent 20%),
+      radial-gradient(circle, transparent 33%, rgba(167,139,250,0.03) 34%, transparent 35%),
+      radial-gradient(circle, transparent 48%, rgba(167,139,250,0.025) 49%, transparent 50%),
+      radial-gradient(circle, transparent 63%, rgba(167,139,250,0.02) 64%, transparent 65%),
+      radial-gradient(circle, transparent 78%, rgba(167,139,250,0.015) 79%, transparent 80%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .mockup-shadow {
+    box-shadow:
+      0 32px 100px -20px rgba(124, 58, 237, 0.1),
+      0 16px 50px -10px rgba(0, 0, 0, 0.05),
+      0 0 0 1px rgba(0, 0, 0, 0.03);
+  }
+
+  .feature-card {
+    transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    background: white;
+  }
+  .feature-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 60px -16px rgba(124, 58, 237, 0.12);
+    border-color: rgba(124, 58, 237, 0.08);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #7c3aed, #a78bfa, #7c3aed);
+    background-size: 200% 200%;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: gradientShift 4s ease infinite;
+  }
+
+  .tab-btn { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .tab-btn.active {
+    background: #7c3aed;
+    color: white;
+    box-shadow: 0 4px 16px -4px rgba(124, 58, 237, 0.4);
+  }
+  .tab-btn:not(.active):hover { background: rgba(124, 58, 237, 0.04); }
+
+  .stat-card {
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    transition: all 0.35s ease;
+  }
+  .stat-card:hover {
+    border-color: rgba(124, 58, 237, 0.08);
+    transform: translateY(-2px);
+  }
+
+  .testimonial-card {
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .testimonial-card:hover {
+    border-color: rgba(124, 58, 237, 0.08);
+    box-shadow: 0 16px 50px -12px rgba(124, 58, 237, 0.08);
+  }
+
+  .nav-blur {
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    background: rgba(248, 250, 252, 0.8);
+  }
+
+  .step-line {
+    background: linear-gradient(90deg, #ddd6fe, #a78bfa, #ddd6fe);
+    background-size: 200% 100%;
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  .bento-card {
+    background: white;
+    border: 1px solid rgba(0, 0, 0, 0.04);
+    border-radius: 20px;
+    transition: all 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    overflow: hidden;
+    position: relative;
+  }
+  .bento-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 20px 60px -16px rgba(124, 58, 237, 0.1);
+    border-color: rgba(124, 58, 237, 0.08);
+  }
+
+  .footer-link {
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .footer-link::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background: #a78bfa;
+    transition: width 0.3s ease;
+  }
+  .footer-link:hover::after { width: 100%; }
+
+  .skill-bar { transition: width 1.5s cubic-bezier(0.16, 1, 0.3, 1); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #ddd6fe; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #a78bfa; }
+
+  .cta-gradient {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 40%, #5b21b6 70%, #4c1d95 100%);
+  }
+</style>
+</head>
+<body>
+
+<!-- ======================== NAVBAR ======================== -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50 border-b border-black/[0.04]">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="flex items-center justify-between h-[68px]">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 bg-violet-600 rounded-[10px] flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+        </div>
+        <span class="text-[16px] font-semibold text-slate-900 tracking-[-0.01em]">SkillSevak</span>
+      </div>
+
+      <div class="hidden md:flex items-center gap-7">
+        <a href="#how-it-works" class="text-[13.5px] font-medium text-slate-500 hover:text-slate-900 transition-colors">Product</a>
+        <a href="#features" class="text-[13.5px] font-medium text-slate-500 hover:text-slate-900 transition-colors">Recruiters</a>
+        <a href="#features" class="text-[13.5px] font-medium text-slate-500 hover:text-slate-900 transition-colors">Candidates</a>
+        <a href="#why" class="text-[13.5px] font-medium text-slate-500 hover:text-slate-900 transition-colors">About</a>
+      </div>
+
+      <a href="{% url 'login' %}" class="hidden md:inline-flex items-center px-5 py-[9px] bg-violet-600 text-white text-[13.5px] font-medium rounded-full hover:bg-violet-700 transition-all hover:shadow-lg hover:shadow-violet-200/50 active:scale-[0.97]">
+        Get Started
+      </a>
+
+      <button class="md:hidden p-2 text-slate-500" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobileMenu" class="hidden md:hidden border-t border-black/[0.04] bg-white/95 backdrop-blur px-6 py-4 space-y-3">
+    <a href="#how-it-works" class="block text-[13.5px] font-medium text-slate-500 py-2">Product</a>
+    <a href="#features" class="block text-[13.5px] font-medium text-slate-500 py-2">Recruiters</a>
+    <a href="#features" class="block text-[13.5px] font-medium text-slate-500 py-2">Candidates</a>
+    <a href="#why" class="block text-[13.5px] font-medium text-slate-500 py-2">About</a>
+    <a href="{% url 'login' %}" class="inline-flex items-center px-5 py-[9px] bg-violet-600 text-white text-[13.5px] font-medium rounded-full mt-2">Get Started</a>
+  </div>
+</nav>
+
+<!-- ======================== HERO ======================== -->
+<section class="pt-[128px] pb-8 relative overflow-hidden glow-bg">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 text-center relative z-10">
+    <h1 class="text-[44px] sm:text-[56px] lg:text-[72px] font-semibold leading-[1.08] text-slate-900 tracking-[-0.035em] animate-fade-up" style="opacity:0">
+      <span style="display:inline-block;transform:translateX(-12px)">Understand</span> <span id="rotating-word" style="display:inline-block;will-change:transform,clip-path" class="font-semibold">Talent</span><br>
+      Beyond <span class="text-violet-600">Keywords</span>
+    </h1>
+
+    <p class="mt-5 text-[17px] text-slate-400 font-normal max-w-sm mx-auto animate-fade-up delay-200 leading-relaxed tracking-[-0.01em]" style="opacity:0">
+      AI that understands real skills and experience.
+    </p>
+
+    <div class="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3.5 animate-fade-up delay-300" style="opacity:0">
+      <a href="{% url 'login' %}?next={% url 'candidate' %}" class="inline-flex items-center gap-2 px-6 py-[11px] bg-violet-600 text-white text-[14px] font-medium rounded-full hover:bg-violet-700 transition-all hover:shadow-xl hover:shadow-violet-200/50 active:scale-[0.97]">
+        Try as Job Seeker
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </a>
+      <a href="{% url 'login' %}?next={% url 'recruiter' %}" class="inline-flex items-center gap-2 px-6 py-[11px] bg-white text-slate-600 text-[14px] font-medium rounded-full border border-slate-200 hover:border-violet-200 hover:text-slate-800 transition-all active:scale-[0.97]">
+        Try as Recruiter
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <!-- Product Mockup -->
+    <div class="mt-14 max-w-[960px] mx-auto animate-scale-in delay-500" style="opacity:0">
+      <div class="mockup-shadow rounded-2xl overflow-hidden bg-white border border-black/[0.04]">
+        <div class="flex items-center justify-between px-5 py-3 border-b border-slate-100/80 bg-slate-50/50">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 bg-violet-600 rounded-lg flex items-center justify-center">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <span class="text-[12px] font-semibold text-slate-600">SkillSevak</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </div>
+            <div class="w-6 h-6 rounded-md bg-slate-100 flex items-center justify-center">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="flex" style="min-height:360px">
+          <!-- Left sidebar -->
+          <div class="w-[300px] border-r border-slate-100/80 p-4 hidden sm:block">
+            <div class="flex items-center gap-2 px-3 py-2 bg-slate-50 rounded-xl mb-4">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c4b5fd" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="text-[12px] text-slate-300">Search candidates...</span>
+            </div>
+            <div class="flex items-center justify-between mb-3.5">
+              <h3 class="text-[13px] font-semibold text-slate-700">Top Candidates</h3>
+              <div class="flex gap-1">
+                <div class="w-5.5 h-5.5 rounded bg-violet-50 flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+                <div class="w-5.5 h-5.5 rounded bg-slate-50 flex items-center justify-center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
+              </div>
+            </div>
+            <!-- Candidate rows -->
+            <div class="flex items-center gap-2.5 p-2.5 bg-violet-50/50 rounded-xl mb-2 border border-violet-100/40">
+              <span class="text-[10px] font-semibold text-violet-400 w-3.5">1</span>
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-violet-400 to-violet-600 flex items-center justify-center text-white text-[9px] font-semibold">PS</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-[12px] font-medium text-slate-700 truncate">Priyanka Sharma</p>
+                <p class="text-[10px] text-slate-400">Product Manager</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-[12px] font-semibold text-violet-600">92</span>
+                <div class="w-9 h-1.5 bg-violet-100 rounded-full overflow-hidden"><div class="skill-bar h-full bg-violet-500 rounded-full" style="width:92%"></div></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl mb-2 border border-slate-100/60">
+              <span class="text-[10px] font-semibold text-slate-300 w-3.5">2</span>
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-[9px] font-semibold">DP</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-[12px] font-medium text-slate-700 truncate">Dylan Park</p>
+                <p class="text-[10px] text-slate-400">Product Manager</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-[12px] font-semibold text-blue-500">86</span>
+                <div class="w-9 h-1.5 bg-blue-100 rounded-full overflow-hidden"><div class="skill-bar h-full bg-blue-400 rounded-full" style="width:86%"></div></div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5 p-2.5 bg-white rounded-xl border border-slate-100/60">
+              <span class="text-[10px] font-semibold text-slate-300 w-3.5">3</span>
+              <div class="w-7 h-7 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white text-[9px] font-semibold">MC</div>
+              <div class="flex-1 min-w-0">
+                <p class="text-[12px] font-medium text-slate-700 truncate">Mark Chen</p>
+                <p class="text-[10px] text-slate-400">Software Engineer</p>
+              </div>
+              <div class="flex items-center gap-1">
+                <span class="text-[12px] font-semibold text-amber-500">83</span>
+                <div class="w-9 h-1.5 bg-amber-100 rounded-full overflow-hidden"><div class="skill-bar h-full bg-amber-400 rounded-full" style="width:83%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right panel -->
+          <div class="flex-1 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-[15px] font-semibold text-slate-800">Priyanka Sharma</h3>
+              <div class="flex gap-1.5">
+                <span class="px-2.5 py-1 text-[10px] font-medium bg-slate-50 rounded-md text-slate-400">Resume</span>
+                <span class="px-2.5 py-1 text-[10px] font-medium bg-violet-600 text-white rounded-md">Skills</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div>
+                <h4 class="text-[11px] font-medium text-slate-400 uppercase tracking-[0.08em] mb-3">Skill Analysis</h4>
+                <div class="flex items-center gap-3 mb-4">
+                  <div class="w-12 h-12 rounded-full border-2 border-violet-400 flex items-center justify-center">
+                    <span class="text-[16px] font-semibold text-violet-600">92</span>
+                  </div>
+                  <div>
+                    <p class="text-[13px] font-medium text-slate-700">Product Management</p>
+                    <p class="text-[10px] text-slate-400">Top 2% of candidates</p>
+                  </div>
+                </div>
+                <div class="space-y-2.5">
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Product Strategy</span><span class="font-medium text-violet-500">95%</span></div>
+                    <div class="h-1.5 bg-violet-50 rounded-full overflow-hidden"><div class="skill-bar h-full bg-gradient-to-r from-violet-400 to-violet-600 rounded-full" style="width:95%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Data Analysis</span><span class="font-medium text-violet-500">88%</span></div>
+                    <div class="h-1.5 bg-violet-50 rounded-full overflow-hidden"><div class="skill-bar h-full bg-gradient-to-r from-violet-300 to-violet-500 rounded-full" style="width:88%"></div></div>
+                  </div>
+                  <div>
+                    <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Machine Learning</span><span class="font-medium text-violet-500">76%</span></div>
+                    <div class="h-1.5 bg-violet-50 rounded-full overflow-hidden"><div class="skill-bar h-full bg-gradient-to-r from-violet-200 to-violet-400 rounded-full" style="width:76%"></div></div>
+                  </div>
+                </div>
+              </div>
+              <div class="hidden lg:block">
+                <h4 class="text-[11px] font-medium text-slate-400 uppercase tracking-[0.08em] mb-3">Skill Graph</h4>
+                <svg viewBox="0 0 220 200" class="w-full max-w-[190px] mx-auto">
+                  <polygon points="110,20 195,72 178,162 42,162 25,72" fill="none" stroke="#ede9fe" stroke-width="1"/>
+                  <polygon points="110,50 170,85 158,145 62,145 50,85" fill="none" stroke="#f5f3ff" stroke-width="1"/>
+                  <polygon points="110,80 145,98 138,128 82,128 75,98" fill="none" stroke="#f5f3ff" stroke-width="1"/>
+                  <line x1="110" y1="100" x2="110" y2="20" stroke="#f5f3ff" stroke-width="1"/>
+                  <line x1="110" y1="100" x2="195" y2="72" stroke="#f5f3ff" stroke-width="1"/>
+                  <line x1="110" y1="100" x2="178" y2="162" stroke="#f5f3ff" stroke-width="1"/>
+                  <line x1="110" y1="100" x2="42" y2="162" stroke="#f5f3ff" stroke-width="1"/>
+                  <line x1="110" y1="100" x2="25" y2="72" stroke="#f5f3ff" stroke-width="1"/>
+                  <polygon points="110,28 186,76 155,155 58,148 38,78" fill="rgba(124,58,237,0.05)" stroke="#a78bfa" stroke-width="1.5"/>
+                  <circle cx="110" cy="28" r="3" fill="#7c3aed"/><circle cx="186" cy="76" r="3" fill="#7c3aed"/><circle cx="155" cy="155" r="3" fill="#7c3aed"/><circle cx="58" cy="148" r="3" fill="#7c3aed"/><circle cx="38" cy="78" r="3" fill="#7c3aed"/>
+                  <text x="110" y="12" text-anchor="middle" fill="#94a3b8" font-size="8" font-family="Inter">Product Mgmt</text>
+                  <text x="206" y="76" text-anchor="start" fill="#94a3b8" font-size="8" font-family="Inter">ML</text>
+                  <text x="162" y="172" text-anchor="start" fill="#94a3b8" font-size="8" font-family="Inter">Data</text>
+                  <text x="36" y="172" text-anchor="end" fill="#94a3b8" font-size="8" font-family="Inter">Python</text>
+                  <text x="14" y="76" text-anchor="end" fill="#94a3b8" font-size="8" font-family="Inter">Research</text>
+                </svg>
+              </div>
+            </div>
+            <div class="mt-4">
+              <h4 class="text-[11px] font-medium text-slate-400 uppercase tracking-[0.08em] mb-2">Talents</h4>
+              <div class="flex flex-wrap gap-1.5">
+                <span class="px-2.5 py-1 bg-violet-50 text-violet-600 text-[10px] font-medium rounded-full">Product Management</span>
+                <span class="px-2.5 py-1 bg-blue-50 text-blue-600 text-[10px] font-medium rounded-full">Data Analysis</span>
+                <span class="px-2.5 py-1 bg-amber-50 text-amber-600 text-[10px] font-medium rounded-full">Python</span>
+                <span class="px-2.5 py-1 bg-emerald-50 text-emerald-600 text-[10px] font-medium rounded-full">Machine Learning</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== STATS BAR ======================== -->
+<section class="py-10 relative">
+  <div class="max-w-4xl mx-auto px-6 lg:px-8">
+    <div class="reveal-scale bg-white rounded-2xl p-7 border border-black/[0.04]" style="box-shadow: 0 4px 32px -8px rgba(0,0,0,0.03)">
+      <p class="text-center text-[12px] text-slate-300 font-medium mb-5 tracking-[0.02em]">Trusted by early adopters across 10+ universities and hiring teams</p>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="stats-bar">
+        <div class="text-center"><p class="text-[28px] font-semibold gradient-text tracking-[-0.02em] counter-num stagger-1" data-target="99%">99%</p><p class="text-[11px] text-slate-400 mt-0.5">Accuracy Rate</p></div>
+        <div class="text-center"><p class="text-[28px] font-semibold gradient-text tracking-[-0.02em] counter-num stagger-2" data-target="10K+">10K+</p><p class="text-[11px] text-slate-400 mt-0.5">Active Users</p></div>
+        <div class="text-center"><p class="text-[28px] font-semibold gradient-text tracking-[-0.02em] counter-num stagger-3" data-target="50%">50%</p><p class="text-[11px] text-slate-400 mt-0.5">Time Saved</p></div>
+        <div class="text-center"><p class="text-[28px] font-semibold gradient-text tracking-[-0.02em] counter-num stagger-4" data-target="24/7">24/7</p><p class="text-[11px] text-slate-400 mt-0.5">AI Support</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== HOW IT WORKS ======================== -->
+<section class="py-20 relative glow-bg concentric-circles" id="how-it-works">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-14 reveal">
+      <h2 class="text-[36px] sm:text-[44px] font-semibold text-slate-900 tracking-[-0.03em]">How It Works</h2>
+      <p class="mt-3 text-slate-400 text-[15px] max-w-md mx-auto tracking-[-0.01em]">Three simple steps to revolutionize your hiring or job search process</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 relative">
+      <div class="hidden md:block absolute top-[60px] left-[calc(33.33%_-_8px)] right-[calc(33.33%_-_8px)] h-px">
+        <div class="step-line h-full rounded-full"></div>
+      </div>
+
+      <div class="reveal feature-card rounded-2xl p-7 text-center stagger-1">
+        <div class="w-9 h-9 bg-violet-50 text-violet-500 rounded-xl flex items-center justify-center mx-auto mb-5 text-[14px] font-semibold">1</div>
+        <div class="w-11 h-11 bg-violet-50/60 rounded-xl flex items-center justify-center mx-auto mb-3.5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <h3 class="text-[16px] font-semibold text-slate-800 mb-1.5 tracking-[-0.01em]">Upload Resume</h3>
+        <p class="text-[13px] text-slate-400 leading-relaxed">Simply upload your resume or paste job description</p>
+      </div>
+
+      <div class="reveal feature-card rounded-2xl p-7 text-center stagger-2">
+        <div class="w-9 h-9 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center mx-auto mb-5 text-[14px] font-semibold">2</div>
+        <div class="w-11 h-11 bg-emerald-50/60 rounded-xl flex items-center justify-center mx-auto mb-3.5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </div>
+        <h3 class="text-[16px] font-semibold text-slate-800 mb-1.5 tracking-[-0.01em]">AI Matches Skills</h3>
+        <p class="text-[13px] text-slate-400 leading-relaxed">Our AI understands context and matches relevant skills</p>
+      </div>
+
+      <div class="reveal feature-card rounded-2xl p-7 text-center stagger-3">
+        <div class="w-9 h-9 bg-violet-50 text-violet-500 rounded-xl flex items-center justify-center mx-auto mb-5 text-[14px] font-semibold">3</div>
+        <div class="w-11 h-11 bg-violet-50/60 rounded-xl flex items-center justify-center mx-auto mb-3.5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h3 class="text-[16px] font-semibold text-slate-800 mb-1.5 tracking-[-0.01em]">Get Match %</h3>
+        <p class="text-[13px] text-slate-400 leading-relaxed">Receive detailed match percentage and insights</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== BUILT FOR EVERYONE ======================== -->
+<section class="py-20 bg-white relative" id="features">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="text-center mb-11 reveal">
+      <h2 class="text-[36px] sm:text-[44px] font-semibold text-slate-900 tracking-[-0.03em]">Built for Everyone</h2>
+      <p class="mt-3 text-slate-400 text-[15px]">Whether you're finding talent or finding your next role</p>
+    </div>
+
+    <div class="flex justify-center mb-10 reveal">
+      <div class="inline-flex bg-slate-50 rounded-full p-1 border border-black/[0.04]">
+        <button class="tab-btn active px-5 py-[7px] rounded-full text-[13px] font-medium" onclick="switchTab('seekers', this)">For Job Seekers</button>
+        <button class="tab-btn px-5 py-[7px] rounded-full text-[13px] font-medium text-slate-500" onclick="switchTab('recruiters', this)">For Recruiters</button>
+      </div>
+    </div>
+
+    <div id="seekers-tab" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="reveal feature-card rounded-2xl p-8 stagger-1">
+        <div class="w-11 h-11 bg-emerald-50 rounded-xl flex items-center justify-center mb-5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.5"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+        </div>
+        <h3 class="text-[17px] font-semibold text-slate-800 mb-2 tracking-[-0.01em]">Resume Strength Analyzer</h3>
+        <p class="text-[14px] text-slate-400 leading-relaxed">Get instant feedback on your resume before applying</p>
+        <a href="{% url 'login' %}?next={% url 'candidate' %}" class="inline-flex items-center gap-1 mt-5 text-[13px] font-medium text-emerald-600 hover:text-emerald-700">Know your match score <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+      <div class="reveal feature-card rounded-2xl p-8 stagger-2">
+        <div class="w-11 h-11 bg-violet-50 rounded-xl flex items-center justify-center mb-5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3 class="text-[17px] font-semibold text-slate-800 mb-2 tracking-[-0.01em]">One-Click Apply</h3>
+        <p class="text-[14px] text-slate-400 leading-relaxed">Apply to multiple jobs with a single click</p>
+        <a href="{% url 'login' %}?next={% url 'candidate' %}" class="inline-flex items-center gap-1 mt-5 text-[13px] font-medium text-violet-600 hover:text-violet-700">Save hours of time <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+      <div class="reveal feature-card rounded-2xl p-8 stagger-3">
+        <div class="w-11 h-11 bg-blue-50 rounded-xl flex items-center justify-center mb-5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        </div>
+        <h3 class="text-[17px] font-semibold text-slate-800 mb-2 tracking-[-0.01em]">Application Tracking</h3>
+        <p class="text-[14px] text-slate-400 leading-relaxed">Track all applications with detailed match percentages</p>
+        <a href="{% url 'login' %}?next={% url 'candidate' %}" class="inline-flex items-center gap-1 mt-5 text-[13px] font-medium text-blue-600 hover:text-blue-700">Never lose track <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+    </div>
+
+    <div id="recruiters-tab" class="hidden grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="feature-card rounded-2xl p-8">
+        <div class="w-11 h-11 bg-violet-50 rounded-xl flex items-center justify-center mb-5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </div>
+        <h3 class="text-[17px] font-semibold text-slate-800 mb-2">AI-Generated Match %</h3>
+        <p class="text-[14px] text-slate-400 leading-relaxed">See at a glance how well each candidate matches your requirements</p>
+        <a href="{% url 'login' %}?next={% url 'recruiter' %}" class="inline-flex items-center gap-1 mt-5 text-[13px] font-medium text-violet-600">Instant insights <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+      <div class="feature-card rounded-2xl p-8">
+        <div class="w-11 h-11 bg-amber-50 rounded-xl flex items-center justify-center mb-5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h3 class="text-[17px] font-semibold text-slate-800 mb-2">Skill Gap Highlights</h3>
+        <p class="text-[14px] text-slate-400 leading-relaxed">Identify what skills candidates have and what they're missing</p>
+        <a href="{% url 'login' %}?next={% url 'recruiter' %}" class="inline-flex items-center gap-1 mt-5 text-[13px] font-medium text-amber-600">Perfect fit finder <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+      <div class="feature-card rounded-2xl p-8">
+        <div class="w-11 h-11 bg-violet-50 rounded-xl flex items-center justify-center mb-5">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </div>
+        <h3 class="text-[17px] font-semibold text-slate-800 mb-2">Smart Filters</h3>
+        <p class="text-[14px] text-slate-400 leading-relaxed">Filter by skills, culture fit, salary with intelligent recommendations</p>
+        <a href="{% url 'login' %}?next={% url 'recruiter' %}" class="inline-flex items-center gap-1 mt-5 text-[13px] font-medium text-violet-600">Advanced filtering <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== WHY OUR AI — BENTO GRID ======================== -->
+<section class="py-24 relative glow-bg concentric-circles" id="why">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-16 reveal">
+      <h2 class="text-[36px] sm:text-[44px] font-semibold tracking-[-0.03em] leading-tight"><span class="text-violet-600">Why Our AI</span> <span class="text-slate-900">Stands Out</span></h2>
+      <p class="mt-4 text-slate-400 text-[15px] max-w-md mx-auto leading-relaxed">Built to understand people, not just profiles. Experience the future of intelligent recruitment.</p>
+    </div>
+
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 mb-14">
+      <div class="reveal-left md:col-span-7 bento-card p-8 md:p-10 flex flex-col justify-between min-h-[300px]">
+        <div>
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 bg-violet-50 rounded-xl flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="1.5"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+            </div>
+            <span class="text-[10px] font-medium text-violet-400 uppercase tracking-[0.1em]">Core Intelligence</span>
+          </div>
+          <h3 class="text-[26px] sm:text-[30px] font-semibold text-slate-900 leading-[1.15] mb-3 tracking-[-0.025em]">Understands Skills,<br>Not Keywords</h3>
+          <p class="text-[14px] text-slate-400 leading-relaxed max-w-md">Goes beyond buzzwords to recognize real capabilities and potential, understanding the nuanced differences between similar skills.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-5">
+          <span class="px-3 py-1.5 bg-violet-50/70 text-violet-500 text-[10px] font-medium rounded-full">Semantic Analysis</span>
+          <span class="px-3 py-1.5 bg-violet-50/70 text-violet-500 text-[10px] font-medium rounded-full">Deep Learning</span>
+          <span class="px-3 py-1.5 bg-violet-50/70 text-violet-500 text-[10px] font-medium rounded-full">Pattern Recognition</span>
+        </div>
+      </div>
+
+      <div class="reveal-right md:col-span-5 bento-card p-8 flex flex-col justify-between min-h-[300px]">
+        <div>
+          <div class="w-9 h-9 bg-blue-50 rounded-xl flex items-center justify-center mb-5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </div>
+          <h3 class="text-[22px] font-semibold text-slate-900 leading-tight mb-2.5 tracking-[-0.02em]">Context-Aware Insights</h3>
+          <p class="text-[14px] text-slate-400 leading-relaxed">Adapts to roles, industries, and cultural fit with dynamic intelligence that considers the complete picture.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-5">
+          <span class="px-3 py-1.5 bg-blue-50/70 text-blue-500 text-[10px] font-medium rounded-full">Industry Context</span>
+          <span class="px-3 py-1.5 bg-blue-50/70 text-blue-500 text-[10px] font-medium rounded-full">Role Adaptation</span>
+          <span class="px-3 py-1.5 bg-blue-50/70 text-blue-500 text-[10px] font-medium rounded-full">Cultural Fit</span>
+        </div>
+      </div>
+
+      <div class="reveal-left md:col-span-5 bento-card p-8 flex flex-col justify-between min-h-[260px]">
+        <div>
+          <div class="w-9 h-9 bg-emerald-50 rounded-xl flex items-center justify-center mb-5">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3 class="text-[22px] font-semibold text-slate-900 leading-tight mb-2.5 tracking-[-0.02em]">Unbiased &amp; Consistent</h3>
+          <p class="text-[14px] text-slate-400 leading-relaxed">Transparent evaluation with standardized scoring that eliminates unconscious bias and ensures fairness.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-5">
+          <span class="px-3 py-1.5 bg-emerald-50/70 text-emerald-500 text-[10px] font-medium rounded-full">Fair Evaluation</span>
+          <span class="px-3 py-1.5 bg-emerald-50/70 text-emerald-500 text-[10px] font-medium rounded-full">Transparency</span>
+          <span class="px-3 py-1.5 bg-emerald-50/70 text-emerald-500 text-[10px] font-medium rounded-full">Consistency</span>
+        </div>
+      </div>
+
+      <div class="reveal-right md:col-span-7 bento-card p-8 md:p-10 flex flex-col justify-between min-h-[260px] relative overflow-hidden">
+        <div class="absolute top-4 right-4 opacity-[0.03]">
+          <svg width="160" height="160" viewBox="0 0 160 160" fill="none"><circle cx="80" cy="80" r="55" stroke="#7c3aed" stroke-width="1"/><circle cx="80" cy="80" r="35" stroke="#7c3aed" stroke-width="1"/><circle cx="80" cy="80" r="18" stroke="#7c3aed" stroke-width="1"/><circle cx="80" cy="25" r="3.5" fill="#7c3aed"/><circle cx="135" cy="80" r="3.5" fill="#7c3aed"/><circle cx="80" cy="135" r="3.5" fill="#7c3aed"/><circle cx="25" cy="80" r="3.5" fill="#7c3aed"/><line x1="80" y1="25" x2="135" y2="80" stroke="#7c3aed" stroke-width="0.5"/><line x1="135" y1="80" x2="80" y2="135" stroke="#7c3aed" stroke-width="0.5"/><line x1="80" y1="135" x2="25" y2="80" stroke="#7c3aed" stroke-width="0.5"/><line x1="25" y1="80" x2="80" y2="25" stroke="#7c3aed" stroke-width="0.5"/></svg>
+        </div>
+        <div class="relative z-10">
+          <div class="flex items-center gap-2.5 mb-5">
+            <div class="w-9 h-9 bg-amber-50 rounded-xl flex items-center justify-center">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="1.5"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </div>
+            <span class="text-[10px] font-medium text-amber-500 uppercase tracking-[0.1em]">Neural Mapping</span>
+          </div>
+          <h3 class="text-[26px] sm:text-[30px] font-semibold text-slate-900 leading-[1.15] mb-3 tracking-[-0.025em]">Connects Skills<br>Intelligently</h3>
+          <p class="text-[14px] text-slate-400 leading-relaxed max-w-md">Finds hidden relationships between tools and abilities, discovering transferable skills that traditional systems miss.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-5 relative z-10">
+          <span class="px-3 py-1.5 bg-amber-50/70 text-amber-500 text-[10px] font-medium rounded-full">Skill Mapping</span>
+          <span class="px-3 py-1.5 bg-amber-50/70 text-amber-500 text-[10px] font-medium rounded-full">Neural Networks</span>
+          <span class="px-3 py-1.5 bg-amber-50/70 text-amber-500 text-[10px] font-medium rounded-full">Connections</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="reveal grid grid-cols-2 md:grid-cols-4 gap-4" id="big-stats">
+      <div class="stat-card rounded-2xl p-5 text-center"><p class="text-[32px] font-semibold gradient-text leading-none tracking-[-0.02em]">99.5%</p><p class="text-[12px] text-slate-400 mt-1.5">Accuracy Rate</p></div>
+      <div class="stat-card rounded-2xl p-5 text-center"><p class="text-[32px] font-semibold gradient-text leading-none tracking-[-0.02em]">10M+</p><p class="text-[12px] text-slate-400 mt-1.5">Profiles Analyzed</p></div>
+      <div class="stat-card rounded-2xl p-5 text-center"><p class="text-[32px] font-semibold gradient-text leading-none tracking-[-0.02em]">85%</p><p class="text-[12px] text-slate-400 mt-1.5">Time Saved</p></div>
+      <div class="stat-card rounded-2xl p-5 text-center"><p class="text-[32px] font-semibold gradient-text leading-none tracking-[-0.02em]">24/7</p><p class="text-[12px] text-slate-400 mt-1.5">Availability</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== TESTIMONIALS ======================== -->
+<section class="py-20 bg-white relative glow-bg concentric-circles" id="testimonials">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-14 reveal">
+      <h2 class="text-[36px] sm:text-[44px] font-semibold text-slate-900 tracking-[-0.03em]">Trusted by Thousands</h2>
+      <p class="mt-3 text-slate-400 text-[15px]">See what job seekers and recruiters are saying about their experience</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="reveal-blur testimonial-card bg-white rounded-2xl p-6 relative stagger-1">
+        <div class="absolute -top-3 left-5 w-7 h-7 bg-violet-600 rounded-full flex items-center justify-center">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+        </div>
+        <div class="flex items-center gap-0.5 mb-3 mt-2">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="text-[13px] text-slate-500 leading-relaxed mb-5">"This platform cut our hiring time in half. The AI matching is incredibly accurate and saves us from reviewing hundreds of mismatched resumes."</p>
+        <div class="flex items-center gap-2.5 border-t border-slate-50 pt-4">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center text-white text-[9px] font-semibold">ER</div>
+          <div><p class="text-[12px] font-medium text-slate-700">Emily Rodriguez</p><p class="text-[10px] text-slate-400">Senior Recruiter · TechCorp</p></div>
+        </div>
+      </div>
+
+      <div class="reveal-blur testimonial-card bg-white rounded-2xl p-6 relative stagger-2">
+        <div class="absolute -top-3 left-5 w-7 h-7 bg-violet-600 rounded-full flex items-center justify-center">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+        </div>
+        <div class="flex items-center gap-0.5 mb-3 mt-2">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="text-[13px] text-slate-500 leading-relaxed mb-5">"I applied to 10 jobs and got 7 interviews. Knowing my match percentage before applying gave me so much confidence."</p>
+        <div class="flex items-center gap-2.5 border-t border-slate-50 pt-4">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center text-white text-[9px] font-semibold">MC</div>
+          <div><p class="text-[12px] font-medium text-slate-700">Michael Chang</p><p class="text-[10px] text-slate-400">Software Engineer · Job Seeker</p></div>
+        </div>
+      </div>
+
+      <div class="reveal-blur testimonial-card bg-white rounded-2xl p-6 relative stagger-3">
+        <div class="absolute -top-3 left-5 w-7 h-7 bg-violet-600 rounded-full flex items-center justify-center">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z"/></svg>
+        </div>
+        <div class="flex items-center gap-0.5 mb-3 mt-2">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="13" height="13" viewBox="0 0 24 24" fill="#f59e0b"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </div>
+        <p class="text-[13px] text-slate-500 leading-relaxed mb-5">"The skill gap analysis feature is a game-changer. We can now see exactly what training candidates might need."</p>
+        <div class="flex items-center gap-2.5 border-t border-slate-50 pt-4">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-br from-pink-400 to-pink-600 flex items-center justify-center text-white text-[9px] font-semibold">SW</div>
+          <div><p class="text-[12px] font-medium text-slate-700">Sarah Williams</p><p class="text-[10px] text-slate-400">HR Director · StartupHub</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== CTA SECTION ======================== -->
+<section class="py-24 relative">
+  <div class="max-w-5xl mx-auto px-6 lg:px-8">
+    <div class="reveal-scale cta-gradient rounded-[28px] px-8 py-16 md:px-16 md:py-20 text-center relative overflow-hidden">
+      <div class="absolute top-0 right-0 w-80 h-80 bg-white/[0.03] rounded-full -translate-y-1/3 translate-x-1/3"></div>
+      <div class="absolute bottom-0 left-0 w-64 h-64 bg-white/[0.03] rounded-full translate-y-1/3 -translate-x-1/3"></div>
+      <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] opacity-[0.04]">
+        <svg viewBox="0 0 500 500" fill="none"><circle cx="250" cy="250" r="200" stroke="white" stroke-width="0.5"/><circle cx="250" cy="250" r="150" stroke="white" stroke-width="0.5"/><circle cx="250" cy="250" r="100" stroke="white" stroke-width="0.5"/><circle cx="250" cy="250" r="50" stroke="white" stroke-width="0.5"/></svg>
+      </div>
+
+      <div class="relative z-10">
+        <h2 class="text-[32px] sm:text-[40px] lg:text-[48px] font-semibold text-white tracking-[-0.03em] leading-[1.12]">
+          Hire Smarter. Apply Smarter.<br>
+          <span class="text-violet-200">With AI That Truly Understands.</span>
+        </h2>
+        <p class="mt-5 text-white/40 text-[15px] max-w-lg mx-auto leading-relaxed">Join thousands of companies and candidates already experiencing the future of hiring</p>
+
+        <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a href="{% url 'login' %}?next={% url 'candidate' %}" class="inline-flex items-center gap-2 px-7 py-[11px] bg-white text-violet-700 text-[14px] font-medium rounded-full hover:bg-violet-50 transition-all active:scale-[0.97] shadow-lg shadow-black/10">
+            Try as Candidate
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="{% url 'login' %}?next={% url 'recruiter' %}" class="inline-flex items-center gap-2 px-7 py-[11px] bg-white/10 text-white text-[14px] font-medium rounded-full border border-white/[0.12] hover:bg-white/15 transition-all active:scale-[0.97] backdrop-blur-sm">
+            Try as Recruiter
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+
+        <div class="mt-8 flex items-center justify-center gap-5 text-[11px] text-white/30 font-medium">
+          <span class="flex items-center gap-1.5">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Free to start
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            No credit card required
+          </span>
+          <span class="hidden sm:flex items-center gap-1.5">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            Setup in minutes
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================== FOOTER ======================== -->
+<footer class="relative bg-slate-950 text-white overflow-hidden">
+  <div class="absolute inset-0 bg-gradient-to-b from-violet-950/15 to-transparent pointer-events-none"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="pt-16 pb-12 border-b border-white/[0.05]">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div class="md:col-span-5">
+          <div class="flex items-center gap-2.5 mb-4">
+            <div class="w-8 h-8 bg-violet-600 rounded-[10px] flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </div>
+            <span class="text-[15px] font-semibold tracking-[-0.01em]">SkillSevak</span>
+          </div>
+          <p class="text-[13px] text-white/35 leading-relaxed max-w-xs mb-6">The future of intelligent hiring and job matching. Understanding talent beyond keywords, powered by AI.</p>
+          <div class="flex items-center gap-2.5">
+            <a href="#" class="w-8 h-8 rounded-[10px] bg-white/[0.04] flex items-center justify-center text-white/30 hover:bg-violet-600/20 hover:text-violet-400 transition-all">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-[10px] bg-white/[0.04] flex items-center justify-center text-white/30 hover:bg-violet-600/20 hover:text-violet-400 transition-all">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <a href="#" class="w-8 h-8 rounded-[10px] bg-white/[0.04] flex items-center justify-center text-white/30 hover:bg-violet-600/20 hover:text-violet-400 transition-all">
+              <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 grid grid-cols-3 gap-6">
+          <div>
+            <h4 class="text-[11px] font-medium text-white/25 uppercase tracking-[0.1em] mb-4">Product</h4>
+            <div class="space-y-2.5">
+              <a href="{% url 'login' %}?next={% url 'candidate' %}" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">For Job Seekers</a>
+              <a href="{% url 'login' %}?next={% url 'recruiter' %}" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">For Recruiters</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Pricing</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Changelog</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-[11px] font-medium text-white/25 uppercase tracking-[0.1em] mb-4">Company</h4>
+            <div class="space-y-2.5">
+              <a href="#why" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">About</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Careers</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Blog</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Contact</a>
+            </div>
+          </div>
+          <div>
+            <h4 class="text-[11px] font-medium text-white/25 uppercase tracking-[0.1em] mb-4">Legal</h4>
+            <div class="space-y-2.5">
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Privacy Policy</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Terms of Service</a>
+              <a href="#" class="footer-link block text-[13px] text-white/40 hover:text-white transition-colors">Cookie Policy</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="py-5 flex flex-col md:flex-row items-center justify-between gap-2">
+      <p class="text-[11px] text-white/20">&copy; 2026 SkillSevak. All rights reserved.</p>
+      <p class="text-[11px] text-white/20">Designed with care for the future of work.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+function switchTab(tab, btn) {
+  document.getElementById('seekers-tab').style.display = tab === 'seekers' ? 'grid' : 'none';
+  document.getElementById('recruiters-tab').style.display = tab === 'recruiters' ? 'grid' : 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Unified scroll observer for all animation types
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+
+      // Trigger counter pop for children with .counter-num
+      const counters = entry.target.querySelectorAll('.counter-num');
+      counters.forEach((c, i) => {
+        setTimeout(() => c.classList.add('counting'), i * 120);
+      });
+    }
+  });
+}, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+
+// Observe all animated elements
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale, .reveal-blur').forEach(el => {
+  observer.observe(el);
+});
+
+// Rotating hero word
+(function () {
+  const words = ['Talent', 'Assets', 'Merits'];
+  let idx = 0;
+  const el = document.getElementById('rotating-word');
+  if (!el) return;
+  el.classList.add('word-in');
+  setInterval(() => {
+    el.classList.remove('word-in');
+    el.classList.add('word-out');
+    setTimeout(() => {
+      idx = (idx + 1) % words.length;
+      el.textContent = words[idx];
+      el.classList.remove('word-out');
+      el.classList.add('word-in');
+    }, 320);
+  }, 2600);
+})();
+
+// Navbar shadow on scroll
+window.addEventListener('scroll', () => {
+  const nav = document.querySelector('nav');
+  nav.style.boxShadow = window.scrollY > 20 ? '0 1px 12px rgba(0,0,0,0.03)' : 'none';
+});
+
+// Subtle parallax on scroll
+let ticking = false;
+window.addEventListener('scroll', () => {
+  if (!ticking) {
+    requestAnimationFrame(() => {
+      ticking = false;
+    });
+    ticking = true;
+  }
+});
+</script>
+</body>
+</html>
